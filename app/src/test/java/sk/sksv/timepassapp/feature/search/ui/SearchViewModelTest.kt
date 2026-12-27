@@ -92,4 +92,20 @@ class SearchViewModelTest {
         assertNull(viewModel.uiState.value.errorMessage)
         assertEquals(listOf("p1"), viewModel.uiState.value.hashtagResults.map { it.id })
     }
+
+    @Test
+    fun blockedUsers_areFilteredFromExploreUsersAndHashtagResults() = runTest {
+        val repo = FakeSearchRepository(users = users, posts = posts)
+        val safetyRepo = FakeSafetyRepository().apply { seedBlocked("viewer-1", "u2") }
+        val viewModel = buildViewModel(repo, safetyRepo = safetyRepo)
+        viewModel.onViewerChanged("viewer-1")
+        advanceUntilIdle()
+
+        assertEquals(listOf("p1"), viewModel.uiState.value.explorePosts.map { it.id })
+
+        viewModel.onQueryChanged("sandeep")
+        viewModel.onSearchSubmit()
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), viewModel.uiState.value.results.map { it.uid })
+    }
 }

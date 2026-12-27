@@ -12,6 +12,7 @@ import org.junit.Test
 import sk.sksv.timepassapp.core.model.ActivityType
 import sk.sksv.timepassapp.core.model.MediaType
 import sk.sksv.timepassapp.core.model.Post
+import sk.sksv.timepassapp.core.model.ReportReason
 import sk.sksv.timepassapp.core.model.User
 import sk.sksv.timepassapp.feature.notifications.FakeNotificationRepository
 import sk.sksv.timepassapp.feature.notifications.domain.usecase.CreateActivityNotificationUseCase
@@ -144,5 +145,31 @@ class ReelsViewModelTest {
         advanceUntilIdle()
         assertTrue("v2" in viewModel.uiState.value.likedPostIds)
         assertEquals("Like blocked", viewModel.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun reportAndBlockAuthor_filterBlockedCreatorReelsLive() = runTest {
+        val v2 = Post(id = "v2", authorId = "u2", authorUsername = "maya", caption = "Clip 2", photoUrl = "", mediaType = MediaType.VIDEO, videoUrl = "https://v/2.mp4", createdAtMillis = 200L)
+        val v3 = Post(id = "v3", authorId = "u3", authorUsername = "sam", caption = "Clip 3", photoUrl = "", mediaType = MediaType.VIDEO, videoUrl = "https://v/3.mp4", createdAtMillis = 100L)
+        val repo = FakeReelsRepository().apply {
+            seedVideos(posts = listOf(v2, v3), followedIds = setOf("u2", "u3"))
+        }
+        val safetyRepo = FakeSafetyRepository()
+        val viewModel = buildViewModel(reelsRepo = repo, safetyRepo = safetyRepo)
+
+        viewModel.onScreenEntered("u1")
+        advanceUntilIdle()
+        assertEquals(listOf("v2", "v3"), viewModel.uiState.value.items.map { it.id })
+
+        viewModel.onOpenReportReel(v2)
+        viewModel.onSubmitReelReport(ReportReason.INAPPROPRIATE, "Explicit content")
+        advanceUntilIdle()
+        assertEquals(1, safetyRepo.submittedReports.size)
+
+        viewModel.onOpenBlockAuthor("u2", "maya")
+        viewModel.onConfirmBlockAuthor()
+        advanceUntilIdle()
+        assertEquals(listOf("v3"), viewModel.uiState.value.items.map { it.id })
+        assertEquals("Blocked @maya", viewModel.uiState.value.actionFeedback)
     }
 }

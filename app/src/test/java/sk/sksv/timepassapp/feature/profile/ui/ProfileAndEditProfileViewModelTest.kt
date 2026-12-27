@@ -228,4 +228,37 @@ class ProfileAndEditProfileViewModelTest {
         assertTrue(viewModel.uiState.value.isSaved)
         assertEquals("https://cdn.example.com/u1/camera-avatar.jpg", repo.lastUpdatedPhotoUrl)
     }
+
+    @Test
+    fun profileViewModel_loadsByMentionUsernameAndTogglesBlock() = runTest {
+        val otherUser = sampleUser.copy(uid = "u2", username = "maya", displayName = "Maya")
+        val profileRepo = FakeProfileRepository(sampleUser).apply { putUser(otherUser) }
+        val followRepo = FakeFollowRepository(mapOf(sampleUser.uid to sampleUser, otherUser.uid to otherUser))
+        val safetyRepo = FakeSafetyRepository()
+        val viewModel = ProfileViewModel(
+            getUserProfileUseCase = GetUserProfileUseCase(profileRepo),
+            observeFollowStatusUseCase = ObserveFollowStatusUseCase(followRepo),
+            toggleFollowUseCase = ToggleFollowUseCase(followRepo),
+            getUserPostsUseCase = GetUserPostsUseCase(FakePostRepository()),
+            getSavedPostsUseCase = GetSavedPostsUseCase(FakeBookmarkRepository()),
+            createActivityNotificationUseCase = CreateActivityNotificationUseCase(FakeNotificationRepository()),
+            getOrCreateChatUseCase = GetOrCreateChatUseCase(FakeChatRepository()),
+            getUserByUsernameUseCase = GetUserByUsernameUseCase(FakeSearchRepository(listOf(sampleUser, otherUser))),
+            observeBlockedUserIdsUseCase = ObserveBlockedUserIdsUseCase(safetyRepo),
+            toggleBlockUserUseCase = ToggleBlockUserUseCase(safetyRepo),
+        )
+
+        viewModel.loadProfileByUsername(username = "@maya", viewerUid = "u1")
+        advanceUntilIdle()
+        assertEquals("u2", viewModel.uiState.value.user?.uid)
+        assertFalse(viewModel.uiState.value.isBlockedByViewer)
+
+        viewModel.onToggleBlock()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isBlockedByViewer)
+
+        viewModel.onToggleBlock()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isBlockedByViewer)
+    }
 }

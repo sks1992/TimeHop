@@ -12,6 +12,8 @@ import org.junit.Test
 import sk.sksv.timepassapp.core.model.ActivityType
 import sk.sksv.timepassapp.core.model.Comment
 import sk.sksv.timepassapp.core.model.Post
+import sk.sksv.timepassapp.core.model.ReportReason
+import sk.sksv.timepassapp.core.model.ReportTargetType
 import sk.sksv.timepassapp.core.model.User
 import sk.sksv.timepassapp.feature.create.FakePostRepository
 import sk.sksv.timepassapp.feature.notifications.FakeNotificationRepository
@@ -249,5 +251,29 @@ class CommentsViewModelTest {
         assertTrue(viewModel.uiState.value.comments[1].isReply)
         assertEquals("c1", viewModel.uiState.value.comments[1].parentCommentId)
         assertTrue(notificationRepo.snapshotFor("u3").any { it.type == ActivityType.MENTION && it.postId == "p1" })
+    }
+
+    @Test
+    fun reportAndBlockCommenter_submitReportAndHideBlockedComments() = runTest {
+        val c2 = Comment(id = "c2", postId = "p1", authorId = "u2", text = "Harassment", createdAtMillis = 200L, authorUsername = "maya")
+        val c3 = Comment(id = "c3", postId = "p1", authorId = "u3", text = "Great shot", createdAtMillis = 100L, authorUsername = "alex")
+        val commentRepo = FakeCommentRepository().apply { seedComments(c2, c3) }
+        val safetyRepo = FakeSafetyRepository()
+        val viewModel = buildViewModel(commentRepo = commentRepo, safetyRepo = safetyRepo)
+
+        viewModel.loadComments(postId = "p1", viewerUid = "u1")
+        advanceUntilIdle()
+        assertEquals(listOf("c3", "c2"), viewModel.uiState.value.comments.map { it.id })
+
+        viewModel.onOpenReportComment(c2)
+        viewModel.onSubmitCommentReport(ReportReason.HARASSMENT, "Abusive")
+        advanceUntilIdle()
+        assertEquals(1, safetyRepo.submittedReports.size)
+        assertEquals(ReportTargetType.COMMENT, safetyRepo.submittedReports.first().targetType)
+
+        viewModel.onOpenBlockCommentAuthor("u2", "maya")
+        viewModel.onConfirmBlockCommentAuthor()
+        advanceUntilIdle()
+        assertEquals(listOf("c3"), viewModel.uiState.value.comments.map { it.id })
     }
 }

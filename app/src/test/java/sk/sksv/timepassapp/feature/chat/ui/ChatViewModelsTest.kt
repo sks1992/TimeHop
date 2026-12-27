@@ -89,5 +89,11 @@ class ChatViewModelsTest {
         assertEquals("", threadVm.uiState.value.draftMessage)
         assertEquals(2, threadVm.uiState.value.messages.size)
         assertEquals("Awesome photo!", inboxVm.uiState.value.threads.first().lastMessage)
+
+        // Blocking u2 removes u2 from Inbox threads and SendPost recipients live
+        safetyRepo.setUserBlocked("u1", "u2", blocked = true)
+        advanceUntilIdle()
+        assertTrue(inboxVm.uiState.value.threads.isEmpty())
+        assertTrue(sendSheetVm.uiState.value.recipients.isEmpty())
     }
 }

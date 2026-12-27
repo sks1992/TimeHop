@@ -11,6 +11,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import sk.sksv.timepassapp.core.model.Post
+import sk.sksv.timepassapp.core.model.ReportReason
+import sk.sksv.timepassapp.core.model.ReportTargetType
 import sk.sksv.timepassapp.feature.create.FakePostRepository
 import sk.sksv.timepassapp.feature.create.domain.validation.PostValidator
 import sk.sksv.timepassapp.feature.notifications.FakeNotificationRepository
@@ -230,5 +232,33 @@ class PostDetailViewModelTest {
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.isSaved)
         assertEquals("Offline", viewModel.uiState.value.saveError)
+    }
+
+    @Test
+    fun reportAndBlockAuthor_submitModerationReportAndToggleBlockState() = runTest {
+        val postRepo = FakePostRepository().apply {
+            seedPosts(Post(id = "p1", authorId = "u2", authorUsername = "maya", caption = "Spam", photoUrl = "img"))
+        }
+        val safetyRepo = FakeSafetyRepository()
+        val viewModel = buildViewModel(postRepo, safetyRepo = safetyRepo)
+
+        viewModel.loadPost(postId = "p1", viewerUid = "u1")
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isAuthorBlocked)
+
+        viewModel.onOpenReportDialog()
+        assertTrue(viewModel.uiState.value.isReportDialogOpen)
+        viewModel.onSubmitReport(ReportReason.SPAM, "Repeated links")
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isReportDialogOpen)
+        assertEquals(1, safetyRepo.submittedReports.size)
+        assertEquals(ReportTargetType.POST, safetyRepo.submittedReports.first().targetType)
+
+        viewModel.onOpenBlockDialog()
+        assertTrue(viewModel.uiState.value.isBlockDialogOpen)
+        viewModel.onConfirmToggleBlock()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isAuthorBlocked)
+        assertFalse(viewModel.uiState.value.isBlockDialogOpen)
     }
 }

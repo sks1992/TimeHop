@@ -137,7 +137,7 @@ app/src/main/java/sk/sksv/timepassapp/
 
 ## Verification & Roadmaps
 
-- **Unit Tests (`testDebugUnitTest`):** `39` test suites, `115` passing tests (UseCases, ViewModels, validation, feed/Reels pagination, deep-link parsing, account security & FCM token sync).
+- **Unit Tests (`testDebugUnitTest`):** `39` test suites, `120` passing tests (UseCases, ViewModels, validation, feed/Reels pagination, deep-link parsing, block filtering, moderation reporting, account security & FCM token sync).
 - **Instrumentation UI Tests (`connectedDebugAndroidTest`):** `17` passing Compose & Hilt instrumentation tests across Splash, Auth, Home, Create Post / Video Trimmer, Video Player / Reels, Search / Explore, Profile Saved tab, Notifications, Settings Security dialogs, and Dark Mode.
 - **Release Bundle (`bundleRelease`):** Builds signed/unsigned `app-release.aab` with R8 minification, Crashlytics mapping upload, and compiled ART Baseline Profile (`assets/dexopt/baseline.prof` inside bundle metadata).
 - **Development Task Trackers:**
