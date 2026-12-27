@@ -1,0 +1,15 @@
+# Keep Firestore DTO models, constructors, and fields intact under R8 shrinking/optimization
+-keep class sk.sksv.timepassapp.core.firebase.dto.** { *; }
+-keepclassmembers class sk.sksv.timepassapp.core.firebase.dto.** { *; }
+
+# Keep domain enums serialized by name or reflection
+-keep class sk.sksv.timepassapp.core.model.MediaType { *; }
+-keep class sk.sksv.timepassapp.core.model.ActivityType { *; }
+-keep class sk.sksv.timepassapp.core.model.ThemePreference { *; }
+
+# Keep BuildConfig fields used by Cloudinary uploader
+-keep class sk.sksv.timepassapp.BuildConfig { *; }
+
+# Suppress optional annotation/platform warnings from transitive Firebase/OkHttp/Media3 dependencies
+-dontwarn javax.annotation.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**

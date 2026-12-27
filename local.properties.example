@@ -1,0 +1,4 @@
+# Copy needed entries into your local `local.properties` (kept out of git).
+# Android Studio populates `sdk.dir` automatically.
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_UPLOAD_PRESET=your_unsigned_upload_preset

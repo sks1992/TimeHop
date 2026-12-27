@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">TimeHop</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_reels">Reels</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_profile">Profile</string>
+</resources>

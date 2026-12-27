@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "929619210382",
+    "project_id": "instaapp-2d349",
+    "storage_bucket": "instaapp-2d349.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:929619210382:android:1631857c5bb0822f68d9df",
+        "android_client_info": {
+          "package_name": "sk.sksv.timepassapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "929619210382-3a4or4bd5oktjg2br2kiqhg3ea68k1l8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "sk.sksv.timepassapp",
+            "certificate_hash": "bdd9c5dd185bf8e76aabbde42e49b40e4ca623d5"
+          }
+        },
+        {
+          "client_id": "929619210382-71cllk3aemquk81ufuv82ibnad193pts.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-EXGVZYJD62GppuMZGd0LZKry4k-GQHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "929619210382-71cllk3aemquk81ufuv82ibnad193pts.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,71 @@
+package sk.sksv.timepassapp.core.network.data
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import sk.sksv.timepassapp.core.network.domain.repository.NetworkConnectivityRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** [ConnectivityManager]-backed observer emitting `true` when internet-capable connectivity is active. */
+@Singleton
+class ConnectivityManagerNetworkObserver @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) : NetworkConnectivityRepository {
+
+    override fun observeIsOnline(): Flow<Boolean> = callbackFlow {
+        val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
+        if (connectivityManager == null) {
+            trySend(true)
+            close()
+            return@callbackFlow
+        }
+
+        fun checkCurrentOnline(): Boolean {
+            val activeNetwork = connectivityManager.activeNetwork ?: return false
+            val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
+            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
+
+        trySend(checkCurrentOnline())
+
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                trySend(true)
+            }
+
+            override fun onLost(network: Network) {
+                trySend(checkCurrentOnline())
+            }
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities,
+            ) {
+                val hasInternet = networkCapabilities.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_INTERNET,
+                )
+                trySend(hasInternet || checkCurrentOnline())
+            }
+        }
+
+        try {
+            connectivityManager.registerDefaultNetworkCallback(callback)
+        } catch (_: Throwable) {
+            trySend(checkCurrentOnline())
+        }
+
+        awaitClose {
+            try {
+                connectivityManager.unregisterNetworkCallback(callback)
+            } catch (_: Throwable) {
+            }
+        }
+    }.distinctUntilChanged()
+}

@@ -1,0 +1,24 @@
+# TimeHop Startup & Hot-Path ART Baseline Profile
+HSPLsk/sksv/timepassapp/TimeHopApplication;->onCreate()V
+HSPLsk/sksv/timepassapp/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLsk/sksv/timepassapp/ui/TimeHopSessionViewModel;-><init>(**)**
+HSPLsk/sksv/timepassapp/ui/TimeHopAppKt;->TimeHopApp(**)**
+HSPLsk/sksv/timepassapp/ui/TimeHopAppKt;->TimeHopRoot(**)**
+HSPLsk/sksv/timepassapp/ui/TimeHopAppKt;->TimeHopMainShell(**)**
+HSPLsk/sksv/timepassapp/navigation/TimeHopNavHostKt;->TimeHopNavHost(**)**
+HSPLsk/sksv/timepassapp/feature/home/ui/HomeViewModel;->onScreenEntered(Ljava/lang/String;)V
+HSPLsk/sksv/timepassapp/feature/home/ui/HomeScreenKt;->HomeScreen(**)**
+HSPLsk/sksv/timepassapp/feature/post/ui/components/PostCardComponentsKt;->PostCardContent(**)**
+HSPLsk/sksv/timepassapp/feature/reels/ui/ReelsScreenKt;->ReelsScreen(**)**
+HSPLsk/sksv/timepassapp/feature/search/ui/SearchScreenKt;->SearchScreen(**)**
+HSPLsk/sksv/timepassapp/feature/profile/ui/ProfileScreenKt;->ProfileScreen(**)**
+HSPLsk/sksv/timepassapp/feature/create/ui/CreatePostScreenKt;->CreatePostScreen(**)**
+HSPLsk/sksv/timepassapp/core/designsystem/component/TimeHopVideoPlayerKt;->TimeHopVideoPlayer(**)**
+HSPLsk/sksv/timepassapp/core/designsystem/theme/ThemeKt;->TimeHopTheme(**)**
+Lsk/sksv/timepassapp/TimeHopApplication;
+Lsk/sksv/timepassapp/MainActivity;
+Lsk/sksv/timepassapp/core/model/**;
+Lsk/sksv/timepassapp/feature/home/ui/**;
+Lsk/sksv/timepassapp/feature/post/ui/components/**;
+Lsk/sksv/timepassapp/feature/reels/ui/**;
+Lsk/sksv/timepassapp/core/designsystem/**;
