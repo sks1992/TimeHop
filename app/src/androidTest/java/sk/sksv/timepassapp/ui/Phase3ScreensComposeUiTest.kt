@@ -413,4 +413,17 @@ class Phase3ScreensComposeUiTest {
         composeRule.onNodeWithText("Delete account").performScrollTo().performClick()
         assertTrue(settingsState.isDeleteAccountOpen)
     }
+
+    @Test
+    fun splashScreen_displaysBrandLogoAndTagline() {
+        composeRule.setContent {
+            TimeHopTheme {
+                TimeHopSplashScreen()
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("TimeHop logo").assertIsDisplayed()
+        composeRule.onNodeWithText("Share moments • Connect anytime").assertIsDisplayed()
+        composeRule.onAllNodesWithText("TimeHop")[0].assertIsDisplayed()
+    }
 }

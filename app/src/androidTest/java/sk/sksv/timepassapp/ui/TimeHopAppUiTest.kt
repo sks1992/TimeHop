@@ -2,6 +2,8 @@ package sk.sksv.timepassapp.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dagger.Module
@@ -45,7 +47,14 @@ class TimeHopAppUiTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun authFlow_displaysLoginWithGoogleButtonAndNavigatesToSignUp() {
+    fun authFlow_displaysSplashLogoThenLoginWithGoogleAndNavigatesToSignUp() {
+        composeRule.onNodeWithText("Share moments • Connect anytime").assertIsDisplayed()
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText("Log in").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithContentDescription("TimeHop logo").assertIsDisplayed()
         composeRule.onNodeWithText("TimeHop").assertIsDisplayed()
         composeRule.onNodeWithText("Log in").assertIsDisplayed()
         composeRule.onNodeWithText("Continue with Google").assertIsDisplayed()

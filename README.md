@@ -32,7 +32,8 @@ flowchart LR
 
 ## Core Features & How the App Works
 
-### 1. Authentication & Account Security (`feature/auth`)
+### 1. Authentication, Branded Splash & Account Security (`feature/auth`, `ui`)
+- **Custom Logo & Branded Splash Screen:** Custom gradient adaptive/mipmap TimeHop camera-moment app icon, Android 12+ `androidx.core:core-splashscreen` launch theme, and animated `TimeHopSplashScreen` smoothly routing into Home (when signed in) or Login.
 - **Email/Password & Google Sign-In:** Unified auth gate (`AuthSessionState.Loading`, `Unauthenticated`, `NeedsProfileSetup`, `Authenticated`) with unique lowercase `@username` reservations (`usernames/{username}`) backed by Firestore transactions and Android Credential Manager (`GoogleIdTokenCredential`).
 - **Account Security in Settings:** Email verification status check/resend/refresh, re-authenticated password change for email accounts (`ChangePasswordUseCase`), and permanent account deletion (`DeleteAccountUseCase`) cleaning up profile data, `@username` reservation, and registered push tokens.
 
@@ -137,7 +138,7 @@ app/src/main/java/sk/sksv/timepassapp/
 ## Verification & Roadmaps
 
 - **Unit Tests (`testDebugUnitTest`):** `39` test suites, `115` passing tests (UseCases, ViewModels, validation, feed/Reels pagination, deep-link parsing, account security & FCM token sync).
-- **Instrumentation UI Tests (`connectedDebugAndroidTest`):** `16` passing Compose & Hilt instrumentation tests across Auth, Home, Create Post / Video Trimmer, Video Player / Reels, Search / Explore, Profile Saved tab, Notifications, Settings Security dialogs, and Dark Mode.
+- **Instrumentation UI Tests (`connectedDebugAndroidTest`):** `17` passing Compose & Hilt instrumentation tests across Splash, Auth, Home, Create Post / Video Trimmer, Video Player / Reels, Search / Explore, Profile Saved tab, Notifications, Settings Security dialogs, and Dark Mode.
 - **Release Bundle (`bundleRelease`):** Builds signed/unsigned `app-release.aab` with R8 minification, Crashlytics mapping upload, and compiled ART Baseline Profile (`assets/dexopt/baseline.prof` inside bundle metadata).
 - **Development Task Trackers:**
   - [Phase 1 Roadmap (Tasks 1–12)](docs/tasks.md)

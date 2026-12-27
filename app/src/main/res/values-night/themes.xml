@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.TimePassApp.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/timehop_splash_dark_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_timehop_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.TimePassApp</item>
+    </style>
+</resources>

@@ -1,6 +1,7 @@
 package sk.sksv.timepassapp.feature.auth.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import sk.sksv.timepassapp.R
 import sk.sksv.timepassapp.core.designsystem.theme.TimeHopBackground
 import sk.sksv.timepassapp.core.designsystem.theme.TimeHopBorder
 import sk.sksv.timepassapp.core.designsystem.theme.TimeHopCoral
@@ -101,6 +104,12 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_timehop_logo),
+                contentDescription = "TimeHop logo",
+                modifier = Modifier.size(68.dp),
+            )
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "TimeHop",
                 style = TimeHopWordmarkStyle,

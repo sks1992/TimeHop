@@ -6,8 +6,14 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -24,7 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +44,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,6 +64,10 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import sk.sksv.timepassapp.R
+import sk.sksv.timepassapp.core.designsystem.theme.TimeHopWordmarkStyle
 import sk.sksv.timepassapp.core.model.AuthSessionState
 import sk.sksv.timepassapp.core.model.DeepLinkTarget
 import sk.sksv.timepassapp.feature.auth.ui.AuthNavHost
@@ -104,7 +118,7 @@ fun TimeHopApp(
     )
 }
 
-/** Stateless root gate switching between loading, auth flow, and the signed-in main shell. */
+/** Stateless root gate showing the branded TimeHop splash before routing into auth or the main shell. */
 @Composable
 fun TimeHopRoot(
     sessionState: AuthSessionState,
@@ -114,14 +128,25 @@ fun TimeHopRoot(
     pendingDeepLink: DeepLinkTarget? = null,
     onDeepLinkConsumed: () -> Unit = {},
     onScreenViewed: (String) -> Unit = {},
+    splashHoldMillis: Long = DEFAULT_SPLASH_HOLD_MS,
 ) {
+    var isSplashHoldComplete by rememberSaveable { mutableStateOf(splashHoldMillis <= 0L) }
+    LaunchedEffect(splashHoldMillis) {
+        if (!isSplashHoldComplete && splashHoldMillis > 0L) {
+            delay(splashHoldMillis)
+            isSplashHoldComplete = true
+        }
+    }
+
+    val isShowingSplash = !isSplashHoldComplete || sessionState is AuthSessionState.Loading
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
         AnimatedVisibility(
-            visible = !isOnline,
+            visible = !isOnline && !isShowingSplash,
             enter = expandVertically(),
             exit = shrinkVertically(),
         ) {
@@ -135,41 +160,127 @@ fun TimeHopRoot(
                 .fillMaxWidth()
                 .weight(1f),
         ) {
-            when (sessionState) {
-                AuthSessionState.Loading -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            val activeDestinationKey = if (isShowingSplash) {
+                "SPLASH"
+            } else {
+                when (sessionState) {
+                    AuthSessionState.Loading -> "SPLASH"
+                    AuthSessionState.Unauthenticated -> "AUTH"
+                    is AuthSessionState.NeedsProfileSetup -> "SETUP"
+                    is AuthSessionState.Authenticated -> "MAIN:${sessionState.uid}"
+                }
+            }
+
+            Crossfade(
+                targetState = activeDestinationKey,
+                animationSpec = tween(durationMillis = 320),
+                label = "TimeHopRootTransition",
+            ) { destinationKey ->
+                when {
+                    destinationKey == "SPLASH" -> {
+                        TimeHopSplashScreen(modifier = Modifier.fillMaxSize())
                     }
-                }
-                AuthSessionState.Unauthenticated -> {
-                    AuthNavHost(modifier = Modifier.fillMaxSize())
-                }
-                is AuthSessionState.NeedsProfileSetup -> {
-                    ProfileSetupRoute(
-                        suggestedDisplayName = sessionState.suggestedDisplayName,
-                        onSignOut = onSignOut,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                is AuthSessionState.Authenticated -> {
-                    TimeHopMainShell(
-                        currentUserId = sessionState.uid,
-                        pendingDeepLink = pendingDeepLink,
-                        onDeepLinkConsumed = onDeepLinkConsumed,
-                        onScreenViewed = onScreenViewed,
-                        onSignOut = onSignOut,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    destinationKey == "AUTH" -> {
+                        AuthNavHost(modifier = Modifier.fillMaxSize())
+                    }
+                    destinationKey == "SETUP" && sessionState is AuthSessionState.NeedsProfileSetup -> {
+                        ProfileSetupRoute(
+                            suggestedDisplayName = sessionState.suggestedDisplayName,
+                            onSignOut = onSignOut,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    sessionState is AuthSessionState.Authenticated -> {
+                        TimeHopMainShell(
+                            currentUserId = sessionState.uid,
+                            pendingDeepLink = pendingDeepLink,
+                            onDeepLinkConsumed = onDeepLinkConsumed,
+                            onScreenViewed = onScreenViewed,
+                            onSignOut = onSignOut,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** Branded launch splash displaying the TimeHop camera-moment logo and tagline. */
+@Composable
+fun TimeHopSplashScreen(
+    modifier: Modifier = Modifier,
+) {
+    val logoScale = remember { Animatable(0.78f) }
+    val contentAlpha = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        launch {
+            logoScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow,
+                ),
+            )
+        }
+        launch {
+            contentAlpha.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 420),
+            )
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .alpha(contentAlpha.value)
+                .padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_timehop_logo),
+                contentDescription = "TimeHop logo",
+                modifier = Modifier
+                    .size(104.dp)
+                    .scale(logoScale.value),
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            Text(
+                text = "TimeHop",
+                style = TimeHopWordmarkStyle,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Share moments • Connect anytime",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Text(
+            text = "TimeHop",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .alpha(contentAlpha.value)
+                .padding(bottom = 28.dp),
+        )
+    }
+}
+
+private const val DEFAULT_SPLASH_HOLD_MS = 1_400L
 
 @Composable
 private fun OfflineConnectivityBanner(

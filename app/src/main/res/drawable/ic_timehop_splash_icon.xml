@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- Android 12+ SplashScreen masks outer region into a 192dp circle; keep emblem inside [72..216] -->
+    <group
+        android:pivotX="0"
+        android:pivotY="0"
+        android:scaleX="1.44"
+        android:scaleY="1.44"
+        android:translateX="66.24"
+        android:translateY="66.24">
+        <path android:pathData="M30,8L78,8A22,22 0 0,1 100,30L100,78A22,22 0 0,1 78,100L30,100A22,22 0 0,1 8,78L8,30A22,22 0 0,1 30,8Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="14"
+                    android:startY="96"
+                    android:endX="96"
+                    android:endY="12">
+                    <item android:offset="0.0" android:color="#FFFF8C42" />
+                    <item android:offset="0.52" android:color="#FFE04E5A" />
+                    <item android:offset="1.0" android:color="#FF9C2767" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M41,27L67,27A14,14 0 0,1 81,41L81,67A14,14 0 0,1 67,81L41,81A14,14 0 0,1 27,67L27,41A14,14 0 0,1 41,27Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.8" />
+
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M68.5,36.8A3.0,3.0 0 1,0 68.5,42.8A3.0,3.0 0 1,0 68.5,36.8Z" />
+
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,41.5A12.5,12.5 0 1,0 54,66.5A12.5,12.5 0 1,0 54,41.5Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4.4" />
+
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.8,48.8L60.2,54L50.8,59.2Z" />
+    </group>
+</vector>

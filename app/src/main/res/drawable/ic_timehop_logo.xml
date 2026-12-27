@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Standalone TimeHop squircle badge -->
+    <path android:pathData="M30,8L78,8A22,22 0 0,1 100,30L100,78A22,22 0 0,1 78,100L30,100A22,22 0 0,1 8,78L8,30A22,22 0 0,1 30,8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="14"
+                android:startY="96"
+                android:endX="96"
+                android:endY="12">
+                <item android:offset="0.0" android:color="#FFFF8C42" />
+                <item android:offset="0.52" android:color="#FFE04E5A" />
+                <item android:offset="1.0" android:color="#FF9C2767" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle warm highlight -->
+    <path android:pathData="M30,8L78,8A22,22 0 0,1 100,30L100,78A22,22 0 0,1 78,100L30,100A22,22 0 0,1 8,78L8,30A22,22 0 0,1 30,8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="30"
+                android:centerY="26"
+                android:gradientRadius="62">
+                <item android:offset="0.0" android:color="#36FFE082" />
+                <item android:offset="1.0" android:color="#00FFE082" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Rounded camera frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M41,27L67,27A14,14 0 0,1 81,41L81,67A14,14 0 0,1 67,81L41,81A14,14 0 0,1 27,67L27,41A14,14 0 0,1 41,27Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.8" />
+
+    <!-- Viewfinder flash dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68.5,36.8A3.0,3.0 0 1,0 68.5,42.8A3.0,3.0 0 1,0 68.5,36.8Z" />
+
+    <!-- Center moment lens ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,41.5A12.5,12.5 0 1,0 54,66.5A12.5,12.5 0 1,0 54,41.5Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.4" />
+
+    <!-- Play / TimePass forward spark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.8,48.8L60.2,54L50.8,59.2Z" />
+</vector>
