@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="timehop_coral">#FFC4553A</color>
+    <color name="timehop_coral">#FF189865</color>
     <color name="timehop_splash_light_bg">#FFFFFFFF</color>
     <color name="timehop_splash_dark_bg">#FF101114</color>
     <color name="black">#FF000000</color>
